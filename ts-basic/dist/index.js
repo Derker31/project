@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const logger_1 = require("./.util/logger");
+const productService_1 = require("./services/productService");
+const products = (0, productService_1.getProducts)();
+(0, logger_1.log)("danh sach san pham:");
+console.log(products);
+const product = (0, productService_1.getProductById)(1);
+(0, logger_1.log)("san phan co id=1:");
+console.log(product);

@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Nếu dự án cũ của bạn có viết thêm các đoạn CSS tùy biến nào khác, 
+   hãy dán đè các đoạn CSS cũ của bạn vào đây thay vì đoạn dưới */
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
+}
