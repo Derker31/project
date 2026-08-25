@@ -1,7 +1,29 @@
-import React from 'react';
+'use client'
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import bgPayment from '@/app/assets/background.webp'
 const Payment = () => {
+    const [amount, setAmount] = useState('499.000');
+
+    useEffect(() => {
+
+        const params = new URLSearchParams(window.location.search);
+        const amountParam = params.get('amount');
+        if (amountParam) {
+
+            const cleanNumber = Number(amountParam.replace(/[\.,]/g, ''));
+
+
+            if (!isNaN(cleanNumber)) {
+                setAmount(cleanNumber.toLocaleString('vi-VN'));
+            } else {
+                setAmount((499000).toLocaleString('vi-VN'));
+            }
+        } else {
+            setAmount((499000).toLocaleString('vi-VN'));
+        }
+    }, []);
+
     return (
         <div className="relative w-full h-full overflow-hidden min-h-screen" >
             <Image
@@ -23,7 +45,7 @@ const Payment = () => {
                     </div>
                     <div className="space-y-4 text-left bg-black/20 p-4 rounded-lg">
                         <p className="text-white">Số tiền cần thanh toán:</p>
-                        <p className="text-green-400 font-bold text-xl">1,000,000 VND</p>
+                        <p className="text-green-400 font-bold text-xl">{amount} VND</p>
                     </div>
                     <div className="mt-8 flex items-center justify-center gap-2 text-sm text-gray-300">
                         <div className="w-4 h-4 rounded-full border-2 border-[#00F0FF] border-t-transparent animate-spin"></div>

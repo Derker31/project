@@ -1,17 +1,53 @@
 
-import React from 'react';
+'use client'
+import React, { useState } from 'react';
 import Image from 'next/image';
 import thanhPhu from '@/app/assets/thanhphu.webp'
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const RegistrationForm = () => {
+    const router = useRouter()
+    const [subtotal] = useState(499000)
+    const [couponCode, setCouponCode] = useState('')
+    const [discountPercent, setDiscountPercent] = useState(0)
+
+    const validCoupons: Record<string, number> = {
+        'SALE50': 50,
+        'SALE100': 100,
+    };
+    const handleInputChange = (value: string) => {
+        setCouponCode(value);
+        const cleanCode = value.trim().toUpperCase();
+        const percent = validCoupons[cleanCode];
+        if (percent) {
+            setDiscountPercent(percent);
+        } else {
+            setDiscountPercent(0);
+        }
+    };
+    const discountAmount = (subtotal * discountPercent) / 100;
+    const total = subtotal - discountAmount;
+    const url = total === 0 ? `/success` : `/payment?amount=${total}`
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const currentDiscount = validCoupons[couponCode.trim().toUpperCase()] || 0;
+        const finalTotal = subtotal - (subtotal * currentDiscount) / 100;
+
+        if (finalTotal === 0) {
+            router.push('/success');
+        } else {
+
+            router.push(`/payment?amount=${finalTotal}`);
+        }
+    };
     return (
         <section className="relative py-20 px-4">
             <Image src={thanhPhu}
                 alt="Background"
 
                 fill
-                sizes='100vm'
+                sizes='100vw'
                 priority
                 className='object-cover' />
             <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
@@ -31,7 +67,15 @@ const RegistrationForm = () => {
                             <div className="">
                                 <h4 className="font-display text-foreground text-lg">Chi phí tham dự </h4>
                                 <div className="flex items-center gap-2">
-                                    <p className="text-[#25E3F7] font-semibold text-lg">499.000&nbsp;₫</p></div>
+                                    <p className="text-[#25E3F7] font-semibold text-xl">
+                                        {total.toLocaleString('vi-VN')}&nbsp;₫
+                                    </p>
+                                    {discountPercent > 0 && (
+                                        <p className="text-gray-400 line-through text-sm">
+                                            {subtotal.toLocaleString('vi-VN')}&nbsp;₫
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -48,7 +92,7 @@ const RegistrationForm = () => {
                         </div>
                     </div>
                 </div>
-                <form className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label className="text-sm text-foreground mb-1.5 block">Họ và tên <span className="text-accent">*</span></label>
                         <input placeholder="Họ tên" className="flex h-10 w-full rounded-md border border-input  bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-secondary/60 border-border" name="name"></input>
@@ -97,21 +141,35 @@ const RegistrationForm = () => {
                     </div>
                     <div>
                         <label className="text-sm text-foreground mb-1.5 block">Mã khuyến mãi (nếu có) <span className="text-accent">*</span></label>
-                        <input placeholder="Mã khuyến mãi" className="flex h-10 w-full rounded-md border border-input  bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-secondary/60 border-border" name="promoCode"></input>
+                        <input placeholder="Mã khuyến mãi"
+                            className="flex h-10 w-full rounded-md border border-input  bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-secondary/60 border-border"
+                            name="promoCode"
+                            onChange={(e) => handleInputChange(e.target.value)}
+                            value={couponCode}
+                        >
+
+                        </input>
+                        {discountPercent > 0 ? (
+                            <p className="text-[#25E3F7] text-xs mt-1.5 font-medium">
+                                ✓ Áp dụng thành công: Giảm {discountPercent}%
+                            </p>
+                        ) : (
+                            couponCode.trim() && (
+                                <p className="text-gray-400 text-xs mt-1.5">
+                                    Mã không hợp lệ hoặc đang nhập...
+                                </p>
+                            )
+                        )}
                     </div>
                     <button type="submit" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 px-4 py-2 w-full h-12 text-base font-display bg-[#00F0FF] hover:bg-[#00F0FF]/90 text-black font-semibold">
                         Tiếp tục thanh toán
                     </button>
+
                     <p className="text-xs text-muted-foreground text-center">
                         Bằng việc đăng ký, bạn đồng ý với việc BTC sử dụng thông tin để liên hệ xác nhận.
                     </p>
 
-                    <Link href="/payment" className="text-[#00F0FF] hover:text-[#00F0FF]/90">
-                        <button className="text-xs text-muted-foreground text-center">Chuyển trang thanh toán</button>
-                    </Link>
-                    <Link href="/success" className="text-[#00F0FF] hover:text-[#00F0FF]/90">
-                        <button className="text-xs text-muted-foreground text-center">Chuyển trang thành công</button>
-                    </Link>
+
                 </form>
             </div>
         </section >
