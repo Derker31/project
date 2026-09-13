@@ -2,9 +2,7 @@
 import React from 'react';
 import Image from 'next/image';
 import thanhPhu from '@/app/assets/thanhphu.webp'
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
+import 'swiper/swiper-bundle.css';
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 const SliderSection = () => {

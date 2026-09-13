@@ -1,6 +1,8 @@
 import { google } from "googleapis";
 
 export async function appendToSheet(data: string[]) {
+    const sheetRange = process.env.GOOGLE_SHEET_RANGE || "data!A:F";
+
     const auth = new google.auth.GoogleAuth({
         credentials:
         {
@@ -9,6 +11,7 @@ export async function appendToSheet(data: string[]) {
         },
         scopes: ["https://www.googleapis.com/auth/spreadsheets"],
     });
+
     const sheets = google.sheets({
         version: "v4",
         auth,
@@ -16,7 +19,7 @@ export async function appendToSheet(data: string[]) {
 
     await sheets.spreadsheets.values.append({
         spreadsheetId: process.env.GOOGLE_SHEET_KEY,
-        range: "data!A:F",
+        range: sheetRange,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [data] },
     });

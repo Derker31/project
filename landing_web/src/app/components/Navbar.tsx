@@ -4,20 +4,33 @@ import React, { useState } from 'react';
 import buttonHead from '@/app/assets/nut-header.webp';
 import Link from 'next/link';
 
-
-const styleItems = "text-white hover:text-blue-300";
-
 const navItems = [
-    { id: 1, label: 'Bối cảnh', path: '/context' },
-    { id: 2, label: 'Lịch trình', path: '/schedule' },
-    { id: 3, label: 'Diễn giả', path: '/intro' },
-    { id: 4, label: 'Lợi ích', path: '/benefit' },
-    { id: 5, label: 'Nhà tài trợ', path: '/invester' }
+    { id: 1, label: 'Bối cảnh', href: '#context' },
+    { id: 2, label: 'Lịch trình', href: '#schedule' },
+    { id: 3, label: 'Diễn giả', href: '#intro' },
+    { id: 4, label: 'Lợi ích', href: '#benefit' },
+    { id: 5, label: 'Nhà tài trợ', href: '#invester' }
 ];
 
 const Navbar = () => {
-
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+        e.preventDefault();
+        const targetId = href.replace('#', '');
+        const element = document.getElementById(targetId);
+
+        if (element) {
+            const headerOffset = 80;
+            const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+                top: elementPosition - headerOffset,
+                behavior: 'smooth',
+            });
+        }
+
+        setIsMobileMenuOpen(false);
+    };
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-[#072D87] backdrop-blur-md ">
@@ -34,9 +47,10 @@ const Navbar = () => {
                 <div className="hidden md:flex space-x-4 gap-8">
                     {navItems.map((item) => (
                         <Link
-                            key={item.id}
-                            href={item.path}
+                            key={item.href}
+                            href={item.href}
                             className="text-md font-bold text-white hover:text-foreground transition-colors"
+                            onClick={(e) => handleScroll(e, item.href)}
                         >
                             {item.label}
                         </Link>
@@ -62,15 +76,14 @@ const Navbar = () => {
                 </div>
             </div>
 
-
             {isMobileMenuOpen && (
                 <div className="md:hidden bg-[#072D87] border-t border-white/20 px-4 pt-2 pb-4 space-y-2 shadow-lg">
                     {navItems.map((item) => (
                         <Link
-                            key={item.id}
-                            href={item.path}
+                            key={item.href}
+                            href={item.href}
                             className="block text-md font-bold text-white hover:text-blue-300 py-2"
-                            onClick={() => setIsMobileMenuOpen(false)}
+                            onClick={(e) => handleScroll(e, item.href)}
                         >
                             {item.label}
                         </Link>
@@ -84,9 +97,7 @@ const Navbar = () => {
                         />
                     </a>
                 </div>
-
             )}
-
         </nav>
     );
 }

@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import thanhPhu from '@/app/assets/thanhphu.webp'
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 const RegistrationForm = () => {
@@ -10,56 +9,63 @@ const RegistrationForm = () => {
     const [subtotal] = useState(499000)
     const [couponCode, setCouponCode] = useState('')
     const [discountPercent, setDiscountPercent] = useState(0)
-
-    // 1. Thêm trạng thái loading để tránh người dùng click 2 lần
     const [isLoading, setIsLoading] = useState(false)
 
     const validCoupons: Record<string, number> = {
+        'FREE': 100,
         'SALE50': 50,
         'SALE100': 100,
+        'SALE99': 99,
+        '100%': 100,
     };
+
+    const normalizeCouponCode = (value: string) => value.trim().toUpperCase().replace(/\s+/g, '');
+
     const handleInputChange = (value: string) => {
         setCouponCode(value);
-        const cleanCode = value.trim().toUpperCase();
-        const percent = validCoupons[cleanCode];
-        if (percent) {
-            setDiscountPercent(percent);
-        } else {
-            setDiscountPercent(0);
-        }
+        const cleanCode = normalizeCouponCode(value);
+        const percent = validCoupons[cleanCode] ?? validCoupons[cleanCode.replace(/[^A-Z0-9]/g, '')] ?? 0;
+        setDiscountPercent(percent);
     };
 
     const discountAmount = (subtotal * discountPercent) / 100;
     const total = subtotal - discountAmount;
-    const url = total === 0 ? `/success` : `/payment?amount=${total}`
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setIsLoading(true); // Bật trạng thái đang xử lý
+        setIsLoading(true);
 
-        // Thu thập toàn bộ dữ liệu từ các thẻ input có thuộc tính "name"
         const formData = new FormData(e.currentTarget);
         const formValues = Object.fromEntries(formData.entries());
 
         try {
-            // Gọi API đẩy dữ liệu lên Google Sheets (Nhớ đổi tên '/api/route' thành đường dẫn API của bạn nếu khác)
+            const normalizedCode = normalizeCouponCode(couponCode);
+            const currentDiscount = validCoupons[normalizedCode] ?? validCoupons[normalizedCode.replace(/[^A-Z0-9]/g, '')] ?? 0;
+            const finalTotal = Math.max(0, subtotal - (subtotal * currentDiscount) / 100);
+            const finalAmountValue = Math.round(finalTotal);
+            const orderCode = `SEPAY-${Date.now()}`;
+
             const response = await fetch('/api/sheet', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formValues),
+                body: JSON.stringify({
+                    ...formValues,
+                    promoCode: couponCode,
+                    discountPercent: currentDiscount,
+                    finalTotal,
+                    orderCode,
+                }),
             });
 
             if (response.ok) {
-                // Nếu đẩy lên Sheet thành công mới bắt đầu tính tiền và chuyển hướng
-                const currentDiscount = validCoupons[couponCode.trim().toUpperCase()] || 0;
-                const finalTotal = subtotal - (subtotal * currentDiscount) / 100;
-
-                if (finalTotal === 0) {
+                if (finalAmountValue <= 0) {
+                    sessionStorage.setItem('checkoutAmount', '0');
                     router.push('/success');
                 } else {
-                    router.push(`/payment?amount=${finalTotal}`);
+                    sessionStorage.setItem('checkoutAmount', String(finalAmountValue));
+                    router.push(`/payment?amount=${finalAmountValue}&orderCode=${encodeURIComponent(orderCode)}`);
                 }
             } else {
                 alert('Có lỗi xảy ra khi lưu thông tin. Vui lòng thử lại!');
@@ -68,7 +74,7 @@ const RegistrationForm = () => {
             console.error('Lỗi khi submit:', error);
             alert('Lỗi kết nối đến máy chủ!');
         } finally {
-            setIsLoading(false); // Tắt trạng thái đang xử lý
+            setIsLoading(false);
         }
     };
 
@@ -150,12 +156,12 @@ const RegistrationForm = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="text-sm text-foreground mb-1.5 block">Hình ảnh đính kèm (nếu có) <span className="text-accent">*</span></label>
-                            {/* Chú ý: Đã đổi name="position" thành name="attachment" vì bị trùng với ô Chức vụ bên trên */}
+
                             <input type="file" className="flex h-10 w-full rounded-md border border-input  bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-secondary/60 border-border" name="attachment"></input>
                         </div>
                         <div>
                             <label className="text-sm text-foreground mb-1.5 block">Công ty (Nhập đầy đủ tên để verify) <span className="text-accent">*</span></label>
-                            {/* Chú ý: Đã thêm name="companySelect" để API có thể bắt được lựa chọn này */}
+
                             <select name="companySelect" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background md:text-sm bg-secondary/60 border-border">
                                 <option value="">Chọn công ty</option>
                                 <option value="Company A">Company A</option>
@@ -186,7 +192,7 @@ const RegistrationForm = () => {
                         )}
                     </div>
 
-                    {/* Thêm disabled khi đang load và đổi Text để người dùng biết */}
+
                     <button type="submit" disabled={isLoading} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 px-4 py-2 w-full h-12 text-base font-display bg-[#00F0FF] hover:bg-[#00F0FF]/90 text-black font-semibold">
                         {isLoading ? 'Đang xử lý...' : 'Tiếp tục thanh toán'}
                     </button>

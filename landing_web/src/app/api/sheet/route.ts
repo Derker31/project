@@ -1,42 +1,38 @@
-// app/api/route.ts
 import { NextResponse } from 'next/server';
-import { appendToSheet } from '../../../../lib/google'; // Đảm bảo đường dẫn này khớp với project của bạn
+import { appendToSheet } from '../../../../lib/google';
+import { supabase } from '../../../../lib/supabase';
 
 export async function POST(request: Request) {
     try {
-        // 1. Lấy toàn bộ dữ liệu từ form gửi lên
         const body = await request.json();
+        const { name, position, company, companySelect, phone, email, promoCode, orderCode, finalTotal } = body;
 
-        // 2. Trích xuất đúng các trường cần thiết
-        const {
-            name,
-            position,
-            company,
-            companySelect, // Lấy thêm trường này đề phòng khách chọn từ danh sách dropdown
-            phone,
-            email,
-            promoCode
-        } = body;
-
-        // Gộp chung công ty (nếu khách nhập tay thì lấy company, nếu chọn dropdown thì lấy companySelect)
         const finalCompany = company || companySelect || '';
+        const data = [name || '', position || '', finalCompany, phone || '', email || '', promoCode || ''];
 
-        // 3. Đóng gói thành mảng 6 phần tử tương ứng với 6 cột (A -> F)
-        const data = [
-            name || '',          // Cột A: Họ và tên
-            position || '',      // Cột B: Chức vụ
-            finalCompany,        // Cột C: Công ty
-            phone || '',         // Cột D: Số điện thoại
-            email || '',         // Cột E: email
-            promoCode || ''      // Cột F: Mã khuyến mãi
-        ];
-
-        // 4. Đẩy lên Google Sheets
         await appendToSheet(data);
+
+        if (orderCode && finalTotal !== undefined) {
+            const amount = Number(finalTotal);
+            if (!Number.isFinite(amount)) {
+                return NextResponse.json({ success: false, message: 'finalTotal không hợp lệ' }, { status: 400 });
+            }
+
+            const { error } = await supabase.from('orders').insert({
+                order_code: String(orderCode),
+                amount,
+                status: 'pending'
+            });
+
+            if (error) {
+                return NextResponse.json({ success: false, message: 'Lưu dữ liệu vào bảng orders thất bại', details: error.message }, { status: 500 });
+            }
+        }
 
         return NextResponse.json({ success: true, message: 'Đã lưu thành công' });
     } catch (error) {
-        console.error('Lỗi API lưu sheet:', error);
-        return NextResponse.json({ success: false, message: 'Lỗi máy chủ' }, { status: 500 });
+        const details = error instanceof Error ? error.message : 'Lỗi máy chủ';
+        console.error('Lỗi API lưu sheet:', details);
+        return NextResponse.json({ success: false, message: 'Lỗi máy chủ', details }, { status: 500 });
     }
 }

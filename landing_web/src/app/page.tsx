@@ -14,14 +14,15 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <Navbar />
+
       <HeroSection />
-      <WaveSection />
-      <EventSection />
-      <SeasonSection />
+      <div className="" id="context"><WaveSection /></div>
+      <div className="" id="schedule"><EventSection /></div>
+      <div className="" id="benefit"><SeasonSection /></div>
       <WorkShopSection />
       <NetworkingSection />
       <SliderSection />
-      <RegistrationForm />
+      <div className="" id="invester"><RegistrationForm /></div>
     </div>
   );
 }

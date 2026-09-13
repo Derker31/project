@@ -60,7 +60,7 @@ const EventSection = () => {
                             return (
                                 <div key={event.id} className="relative flex  items-start md:items-center w-full ">
                                     <div className="absolute left-6 md:left-1/2 md:-translate-1/2 w-3 h-3 rounded-full bg-white border-2 border-[#25E3F7] z-10 mt-1 md:mt-0"></div>
-                                    <div key={event.time} className="flex items-center justify-end w-full md:w-1/2 md:mr-6 md:pr-6">
+                                    <div className="flex items-center justify-end w-full md:w-1/2 md:mr-6 md:pr-6">
                                         <span className="text-[#25E3F7] font-mono text-lg font-semibold">{event.time}</span>
                                     </div>
                                     <div className="bg-card/5 border border-border/30 rounded-lg p-5 backdrop-blur-sm max-w-sm">
@@ -69,7 +69,7 @@ const EventSection = () => {
                                         {event.span && (
 
                                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/20 mb-2 text-[#25E3F7] font-mono text-sm">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-user w-3.5 h-3.5 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user w-3.5 h-3.5 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                                 {event.span}</span>)}
 
                                         {event.description && <p className="text-white text-sm mt-2">{event.description}</p>}
@@ -88,14 +88,14 @@ const EventSection = () => {
                                             {event.span && (
 
                                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/20 mb-2 text-[#25E3F7] font-mono text-sm">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-user w-3.5 h-3.5 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user w-3.5 h-3.5 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                                     {event.span}</span>)}
 
 
                                             {event.description && <p className="text-white text-sm mt-2">{event.description}</p>}
                                         </div>
                                     </div>
-                                    <div key={event.time} className="flex items-center justify-start w-full md:w-1/2 md:pl-6">
+                                    <div className="flex items-center justify-start w-full md:w-1/2 md:pl-6">
                                         <span className="text-[#25E3F7] font-mono text-lg font-semibold">{event.time}</span>
                                     </div>
                                 </div>
